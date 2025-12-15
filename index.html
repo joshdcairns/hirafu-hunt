@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Hirafu Scavenger Hunt Scorecard</title>
+<style>
+  body { font-family: sans-serif; margin: 20px; background-color: #f5f5fa; }
+  h1 { font-size: 24px; margin-bottom: 10px; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+  th, td { padding: 8px; border-bottom: 1px solid #ddd; }
+  select { padding: 4px; }
+  .scores { margin-top: 16px; font-size: 18px; font-weight: bold; }
+  button { margin-right: 10px; padding: 8px 12px; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>Hirafu Scavenger Hunt Scorecard</h1>
+<table id="tasksTable">
+  <thead>
+    <tr><th>Task</th><th>Winner</th></tr>
+  </thead>
+  <tbody id="tasksBody">
+  </tbody>
+</table>
+<div class="scores">
+  Josh: <span id="scoreJosh">0</span> &nbsp;
+  Bella: <span id="scoreBella">0</span> &nbsp;
+  Ties: <span id="scoreTie">0</span>
+</div>
+<button id="resetButton">Reset</button>
+<button id="copyButton">Copy share text</button>
+<script>
+  const tasks = [
+    { id: 1, text: 'Find three languages on one sign' },
+    { id: 2, text: 'Spot someone wearing full ski gear but not skiing' },
+    { id: 4, text: 'Take a photo of the best snow-covered cabin' },
+    { id: 5, text: 'Find something shaped like a bear' },
+    { id: 7, text: 'Compliment your partner loudly in public' },
+    { id: 10, text: 'Ask a stranger for a photo of you together' },
+    { id: 11, text: 'Order a drink or snack without pointing at the menu' },
+    { id: 17, text: 'Invent a backstory for a random chalet you pass' },
+    { id: 18, text: 'Create a new winter sport using only what’s around you' },
+    { id: 19, text: 'Write a haiku about snow / skiing / Japan (5-7-5)' }
+  ];
+  const choices = ['', 'Josh', 'Bella', 'Tie', 'Skip'];
+  function loadScores() {
+    const scores = JSON.parse(localStorage.getItem('hirafuScores') || '{}');
+    tasks.forEach(task => {
+      if (scores[task.id]) {
+        const select = document.querySelector('select[data-id="' + task.id + '"]');
+        if (select) select.value = scores[task.id];
+      }
+    });
+    updateScores();
+  }
+  function saveScores() {
+    const scores = {};
+    document.querySelectorAll('select[data-id]').forEach(sel => {
+      scores[sel.getAttribute('data-id')] = sel.value;
+    });
+    localStorage.setItem('hirafuScores', JSON.stringify(scores));
+    updateScores();
+  }
+  function updateScores() {
+    let josh = 0, bella = 0, tie = 0;
+    document.querySelectorAll('select[data-id]').forEach(sel => {
+      if (sel.value === 'Josh') josh++;
+      else if (sel.value === 'Bella') bella++;
+      else if (sel.value === 'Tie') tie++;
+    });
+    document.getElementById('scoreJosh').textContent = josh;
+    document.getElementById('scoreBella').textContent = bella;
+    document.getElementById('scoreTie').textContent = tie;
+  }
+  function renderTasks() {
+    const tbody = document.getElementById('tasksBody');
+    tasks.forEach(task => {
+      const tr = document.createElement('tr');
+      const tdTask = document.createElement('td');
+      tdTask.textContent = task.text;
+      const tdSel = document.createElement('td');
+      const sel = document.createElement('select');
+      sel.setAttribute('data-id', task.id);
+      choices.forEach(opt => {
+        const option = document.createElement('option');
+        option.value = opt;
+        option.textContent = opt || 'Select';
+        sel.appendChild(option);
+      });
+      sel.addEventListener('change', saveScores);
+      tdSel.appendChild(sel);
+      tr.appendChild(tdTask);
+      tr.appendChild(tdSel);
+      tbody.appendChild(tr);
+    });
+  }
+  document.getElementById('resetButton').addEventListener('click', () => {
+    if (confirm('Reset all scores?')) {
+      localStorage.removeItem('hirafuScores');
+      document.querySelectorAll('select[data-id]').forEach(sel => sel.value = '');
+      updateScores();
+    }
+  });
+  document.getElementById('copyButton').addEventListener('click', () => {
+    let share = 'Hirafu Scavenger Hunt Results:\n';
+    tasks.forEach(task => {
+      const sel = document.querySelector('select[data-id="' + task.id + '"]');
+      const winner = sel.value || 'Unassigned';
+      share += task.text + ' - ' + winner + '\n';
+    });
+    navigator.clipboard.writeText(share).then(() => {
+      alert('Results copied to clipboard!');
+    });
+  });
+  renderTasks();
+  loadScores();
+</script>
+</body>
+</html>
