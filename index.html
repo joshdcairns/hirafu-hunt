@@ -1,120 +1,514 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang='en'>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Hirafu Scavenger Hunt Scorecard</title>
-<style>
-  body { font-family: sans-serif; margin: 20px; background-color: #f5f5fa; }
-  h1 { font-size: 24px; margin-bottom: 10px; }
-  table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
-  th, td { padding: 8px; border-bottom: 1px solid #ddd; }
-  select { padding: 4px; }
-  .scores { margin-top: 16px; font-size: 18px; font-weight: bold; }
-  button { margin-right: 10px; padding: 8px 12px; font-size: 14px; }
-</style>
+  <meta charset='utf-8' />
+  <meta name='viewport' content='width=device-width, initial-scale=1' />
+  <title>Hirafu Scavenger Hunt - Scorecard</title>
+  <link rel='preconnect' href='https://fonts.googleapis.com'>
+  <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>
+  <link href='https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap' rel='stylesheet'>
+  <style>
+    :root {
+      --bg0:#071427;
+      --bg1:#0b2547;
+      --card: rgba(255,255,255,.10);
+      --card2: rgba(255,255,255,.08);
+      --line: rgba(255,255,255,.14);
+      --text:#eef6ff;
+      --muted: rgba(238,246,255,.72);
+      --josh:#7cc0ff;
+      --bella:#8ef0c6;
+      --accent:#b7e3ff;
+      --danger:#ffb3b3;
+      --shadow: 0 16px 60px rgba(0,0,0,.45);
+      --radius: 18px;
+    }
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      color:var(--text);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background:
+        radial-gradient(900px 700px at 20% -10%, rgba(124,192,255,.28), transparent 60%),
+        radial-gradient(900px 700px at 80% 0%, rgba(142,240,198,.18), transparent 55%),
+        radial-gradient(1200px 900px at 50% 120%, rgba(255,255,255,.10), transparent 60%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      overflow-x:hidden;
+    }
+    .snow{ position:fixed; inset:0; pointer-events:none; z-index:0; }
+    .flake{
+      position:absolute;
+      top:-10vh;
+      width:6px; height:6px;
+      border-radius:999px;
+      background: rgba(255,255,255,.85);
+      filter: drop-shadow(0 0 10px rgba(183,227,255,.35));
+      opacity:.75;
+      animation: fall linear infinite;
+    }
+    @keyframes fall{
+      to{ transform: translateY(120vh) translateX(40px); }
+    }
+    .wrap{
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 22px 16px 48px;
+      position:relative;
+      z-index:1;
+    }
+    header{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:14px;
+      margin-bottom: 14px;
+    }
+    .titleBlock{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    h1{
+      margin:0;
+      font-family: Fraunces, serif;
+      font-weight: 800;
+      letter-spacing: .2px;
+      font-size: 26px;
+      line-height: 1.1;
+    }
+    .sub{
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.35;
+      max-width: 58ch;
+    }
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px rgba(0,0,0,.18);
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 14px;
+      align-items:start;
+    }
+    @media (max-width: 860px){
+      .grid{ grid-template-columns: 1fr; }
+      header{ flex-direction:column; }
+      .pill{ align-self:flex-start; }
+    }
+    .card{
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .cardHead{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding: 14px 14px 10px;
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.04));
+      border-bottom: 1px solid rgba(255,255,255,.10);
+    }
+    .cardTitle{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-weight: 800;
+      letter-spacing: .2px;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .content{ padding: 14px; }
+    .scoreGrid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .scoreBox{
+      padding: 12px 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.16);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+    }
+    .who{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-weight: 800;
+    }
+    .dot{ width:10px; height:10px; border-radius: 999px; }
+    .dot.j{ background: var(--josh); box-shadow: 0 0 0 6px rgba(124,192,255,.14); }
+    .dot.b{ background: var(--bella); box-shadow: 0 0 0 6px rgba(142,240,198,.12); }
+    .pts{ font-size: 20px; font-variant-numeric: tabular-nums; font-weight: 800; }
+    .winnerLine{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+      padding: 12px 12px;
+      border-radius: 16px;
+      border: 1px dashed rgba(255,255,255,.22);
+      color: var(--muted);
+      background: rgba(255,255,255,.04);
+    }
+    .winnerLine strong{ color: var(--text); }
+    .controls{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top: 12px;
+    }
+    button{
+      appearance:none;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.07);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 14px;
+      cursor:pointer;
+      font-weight: 700;
+      transition: transform .08s ease, border-color .12s ease, background .12s ease;
+    }
+    button:hover{ border-color: rgba(255,255,255,.28); background: rgba(255,255,255,.10); }
+    button:active{ transform: translateY(1px); }
+    button.primary{ border-color: rgba(124,192,255,.40); }
+    button.primary:hover{ border-color: rgba(124,192,255,.65); }
+    button.danger{ border-color: rgba(255,179,179,.35); }
+    button.danger:hover{ border-color: rgba(255,179,179,.65); }
+    table{ width:100%; border-collapse: collapse; }
+    thead th{
+      text-align:left;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 800;
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+    }
+    tbody td{
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      vertical-align: top;
+      font-size: 14px;
+      line-height: 1.3;
+    }
+    tbody tr:hover td{ background: rgba(255,255,255,.03); }
+    tbody tr:last-child td{ border-bottom:none; }
+    .taskCell{
+      display:flex;
+      align-items:flex-start;
+      gap:10px;
+    }
+    .ico{
+      width: 28px; height: 28px;
+      border-radius: 12px;
+      display:grid;
+      place-items:center;
+      flex: 0 0 28px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06);
+      box-shadow: 0 10px 26px rgba(0,0,0,.12);
+      font-size: 16px;
+    }
+    .taskText{ display:flex; flex-direction:column; gap:4px; }
+    .taskTitle{ font-weight: 800; }
+    .taskHint{ color: var(--muted); font-size: 12.5px; }
+    .right{ width: 170px; }
+    select{
+      width:100%;
+      border-radius: 14px;
+      padding: 10px 10px;
+      background: rgba(0,0,0,.22);
+      border: 1px solid rgba(255,255,255,.16);
+      color: var(--text);
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+    }
+    select:focus{ border-color: rgba(124,192,255,.65); }
+    .footerNote{
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.4;
+      padding: 0 14px 14px;
+    }
+    .tiny{
+      font-size: 12px;
+      color: rgba(238,246,255,.60);
+    }
+    .spark{
+      display:inline-block;
+      margin-left: 6px;
+      filter: drop-shadow(0 0 10px rgba(183,227,255,.35));
+    }
+  </style>
 </head>
 <body>
-<h1>Hirafu Scavenger Hunt Scorecard</h1>
-<table id="tasksTable">
-  <thead>
-    <tr><th>Task</th><th>Winner</th></tr>
-  </thead>
-  <tbody id="tasksBody">
-  </tbody>
-</table>
-<div class="scores">
-  Josh: <span id="scoreJosh">0</span> &nbsp;
-  Bella: <span id="scoreBella">0</span> &nbsp;
-  Ties: <span id="scoreTie">0</span>
-</div>
-<button id="resetButton">Reset</button>
-<button id="copyButton">Copy share text</button>
-<script>
-  const tasks = [
-    { id: 1, text: 'Find three languages on one sign' },
-    { id: 2, text: 'Spot someone wearing full ski gear but not skiing' },
-    { id: 4, text: 'Take a photo of the best snow-covered cabin' },
-    { id: 5, text: 'Find something shaped like a bear' },
-    { id: 7, text: 'Compliment your partner loudly in public' },
-    { id: 10, text: 'Ask a stranger for a photo of you together' },
-    { id: 11, text: 'Order a drink or snack without pointing at the menu' },
-    { id: 17, text: 'Invent a backstory for a random chalet you pass' },
-    { id: 18, text: 'Create a new winter sport using only what’s around you' },
-    { id: 19, text: 'Write a haiku about snow / skiing / Japan (5-7-5)' }
-  ];
-  const choices = ['', 'Josh', 'Bella', 'Tie', 'Skip'];
-  function loadScores() {
-    const scores = JSON.parse(localStorage.getItem('hirafuScores') || '{}');
-    tasks.forEach(task => {
-      if (scores[task.id]) {
-        const select = document.querySelector('select[data-id="' + task.id + '"]');
-        if (select) select.value = scores[task.id];
+  <div class='snow' id='snow'></div>
+  <div class='wrap'>
+    <header>
+      <div class='titleBlock'>
+        <h1>Hirafu Scavenger Hunt <span class='spark'>❄️</span></h1>
+        <div class='sub'>Pick a winner for each challenge. Scores update instantly and are saved on this device. Loser buys the first warm drink - science demands it.</div>
+      </div>
+      <div class='pill' id='statusPill'>0 of 10 scored</div>
+    </header>
+    <div class='grid'>
+      <section class='card' aria-label='Scoreboard'>
+        <div class='cardHead'>
+          <div class='cardTitle'>🏁 Scoreboard</div>
+          <div class='badge' id='tieBadge'>Ties: 0</div>
+        </div>
+        <div class='content'>
+          <div class='scoreGrid'>
+            <div class='scoreBox'>
+              <div class='who'><span class='dot j'></span>Josh</div>
+              <div class='pts' id='scoreJosh'>0</div>
+            </div>
+            <div class='scoreBox'>
+              <div class='who'><span class='dot b'></span>Bella</div>
+              <div class='pts' id='scoreBella'>0</div>
+            </div>
+          </div>
+          <div class='winnerLine' id='winnerBox'>Winner: <span class='tiny'>TBD</span></div>
+          <div class='controls'>
+            <button class='primary' id='shareBtn'>Copy share text</button>
+            <button id='exportBtn'>Download JSON</button>
+            <button class='danger' id='resetBtn'>Reset</button>
+          </div>
+        </div>
+      </section>
+      <section class='card' aria-label='Tasks'>
+        <div class='cardHead'>
+          <div class='cardTitle'>🗺️ Tasks</div>
+          <div class='badge'>Hirafu edition</div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Challenge</th>
+              <th class='right'>Winner</th>
+            </tr>
+          </thead>
+          <tbody id='taskBody'></tbody>
+        </table>
+        <div class='footerNote'>Scoring idea - if it’s “first”, choose immediately. If it’s “best”, agree the judging moment first so nobody invents rules mid-chaos.</div>
+      </section>
+    </div>
+  </div>
+  <script>
+    const TASKS = [
+      { id: 1, icon: '🌏', title: 'Three languages', hint: 'Find three languages on one sign (photo it)' },
+      { id: 2, icon: '🧤', title: 'Full kit, no skiing', hint: 'Spot someone wearing full ski gear but not skiing' },
+      { id: 4, icon: '🏠', title: 'Best cabin photo', hint: 'Take a photo of the best snow-covered cabin' },
+      { id: 5, icon: '🐻', title: 'Bear shape', hint: 'Find something shaped like a bear' },
+      { id: 7, icon: '💬', title: 'Public compliment', hint: 'Compliment your partner loudly in public (must be specific)' },
+      { id: 10, icon: '📸', title: 'Stranger photo', hint: 'Ask a stranger for a photo of you together' },
+      { id: 11, icon: '🍜', title: 'Order without pointing', hint: 'Order a drink or snack without pointing at the menu' },
+      { id: 17, icon: '🏔️', title: 'Chalet backstory', hint: 'Invent a backstory for a random chalet you pass' },
+      { id: 18, icon: '⛷️', title: 'New winter sport', hint: 'Create a new winter sport using only what’s around you' },
+      { id: 19, icon: '✍️', title: 'Haiku', hint: 'Write a haiku about snow - skiing - Japan (5-7-5)' }
+    ];
+    const PLAYERS = ['', 'Josh', 'Bella', 'Tie', 'Skip'];
+    const STORAGE_KEY = 'hirafu_scavenger_v2';
+    const els = {
+      body: document.getElementById('taskBody'),
+      scoreJosh: document.getElementById('scoreJosh'),
+      scoreBella: document.getElementById('scoreBella'),
+      statusPill: document.getElementById('statusPill'),
+      winnerBox: document.getElementById('winnerBox'),
+      tieBadge: document.getElementById('tieBadge'),
+      resetBtn: document.getElementById('resetBtn'),
+      exportBtn: document.getElementById('exportBtn'),
+      shareBtn: document.getElementById('shareBtn'),
+    };
+    (function makeSnow(){
+      const snow = document.getElementById('snow');
+      const flakeCount = Math.min(70, Math.floor(window.innerWidth / 14));
+      for (let i = 0; i < flakeCount; i++) {
+        const f = document.createElement('div');
+        f.className = 'flake';
+        const left = Math.random() * 100;
+        const size = 3 + Math.random() * 6;
+        const dur = 6 + Math.random() * 10;
+        const delay = Math.random() * -10;
+        f.style.left = left + 'vw';
+        f.style.width = size + 'px';
+        f.style.height = size + 'px';
+        f.style.opacity = (0.35 + Math.random() * 0.55).toFixed(2);
+        f.style.animationDuration = dur + 's';
+        f.style.animationDelay = delay + 's';
+        snow.appendChild(f);
       }
-    });
-    updateScores();
-  }
-  function saveScores() {
-    const scores = {};
-    document.querySelectorAll('select[data-id]').forEach(sel => {
-      scores[sel.getAttribute('data-id')] = sel.value;
-    });
-    localStorage.setItem('hirafuScores', JSON.stringify(scores));
-    updateScores();
-  }
-  function updateScores() {
-    let josh = 0, bella = 0, tie = 0;
-    document.querySelectorAll('select[data-id]').forEach(sel => {
-      if (sel.value === 'Josh') josh++;
-      else if (sel.value === 'Bella') bella++;
-      else if (sel.value === 'Tie') tie++;
-    });
-    document.getElementById('scoreJosh').textContent = josh;
-    document.getElementById('scoreBella').textContent = bella;
-    document.getElementById('scoreTie').textContent = tie;
-  }
-  function renderTasks() {
-    const tbody = document.getElementById('tasksBody');
-    tasks.forEach(task => {
+    })();
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch {
+        return {};
+      }
+    }
+    function saveState(state) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+    function computeScores(state) {
+      let j = 0, b = 0, ties = 0, decided = 0;
+      for (const t of TASKS) {
+        const v = state[t.id] || '';
+        if (v && v !== 'Skip') decided++;
+        if (v === 'Josh') j++;
+        if (v === 'Bella') b++;
+        if (v === 'Tie') ties++;
+      }
+      return { j, b, ties, decided };
+    }
+    function updateUI() {
+      const state = loadState();
+      const { j, b, ties, decided } = computeScores(state);
+      els.scoreJosh.textContent = j;
+      els.scoreBella.textContent = b;
+      els.tieBadge.textContent = `Ties: ${ties}`;
+      els.statusPill.textContent = `${decided} of ${TASKS.length} scored`;
+      let winnerText = 'TBD';
+      if (j > b) winnerText = 'Josh';
+      else if (b > j) winnerText = 'Bella';
+      else if (decided > 0 && j === b) winnerText = 'Tie';
+      els.winnerBox.innerHTML = `Winner: <strong>${winnerText}</strong> <span class='tiny'>(${j}-${b}${ties ? ', ties ' + ties : ''})</span>`;
+      for (const t of TASKS) {
+        const sel = document.getElementById('sel-' + t.id);
+        if (sel) sel.value = state[t.id] || '';
+      }
+    }
+    function makeRow(task) {
       const tr = document.createElement('tr');
       const tdTask = document.createElement('td');
-      tdTask.textContent = task.text;
+      const taskWrap = document.createElement('div');
+      taskWrap.className = 'taskCell';
+      const ico = document.createElement('div');
+      ico.className = 'ico';
+      ico.textContent = task.icon;
+      const text = document.createElement('div');
+      text.className = 'taskText';
+      const title = document.createElement('div');
+      title.className = 'taskTitle';
+      title.textContent = '#' + task.id + ' - ' + task.title;
+      const hint = document.createElement('div');
+      hint.className = 'taskHint';
+      hint.textContent = task.hint;
+      text.appendChild(title);
+      text.appendChild(hint);
+      taskWrap.appendChild(ico);
+      taskWrap.appendChild(text);
+      tdTask.appendChild(taskWrap);
       const tdSel = document.createElement('td');
+      tdSel.className = 'right';
       const sel = document.createElement('select');
-      sel.setAttribute('data-id', task.id);
-      choices.forEach(opt => {
-        const option = document.createElement('option');
-        option.value = opt;
-        option.textContent = opt || 'Select';
-        sel.appendChild(option);
+      sel.id = 'sel-' + task.id;
+      for (const p of PLAYERS) {
+        const opt = document.createElement('option');
+        opt.value = p;
+        opt.textContent = p === '' ? 'Select' : p;
+        sel.appendChild(opt);
+      }
+      sel.addEventListener('change', () => {
+        const state = loadState();
+        const v = sel.value;
+        if (!v) delete state[task.id];
+        else state[task.id] = v;
+        saveState(state);
+        updateUI();
       });
-      sel.addEventListener('change', saveScores);
       tdSel.appendChild(sel);
       tr.appendChild(tdTask);
       tr.appendChild(tdSel);
-      tbody.appendChild(tr);
-    });
-  }
-  document.getElementById('resetButton').addEventListener('click', () => {
-    if (confirm('Reset all scores?')) {
-      localStorage.removeItem('hirafuScores');
-      document.querySelectorAll('select[data-id]').forEach(sel => sel.value = '');
-      updateScores();
+      return tr;
     }
-  });
-  document.getElementById('copyButton').addEventListener('click', () => {
-    let share = 'Hirafu Scavenger Hunt Results:\n';
-    tasks.forEach(task => {
-      const sel = document.querySelector('select[data-id="' + task.id + '"]');
-      const winner = sel.value || 'Unassigned';
-      share += task.text + ' - ' + winner + '\n';
-    });
-    navigator.clipboard.writeText(share).then(() => {
-      alert('Results copied to clipboard!');
-    });
-  });
-  renderTasks();
-  loadScores();
-</script>
+    function init() {
+      TASKS.forEach(t => els.body.appendChild(makeRow(t)));
+      updateUI();
+      els.resetBtn.addEventListener('click', () => {
+        if (confirm('Reset all scores?')) {
+          localStorage.removeItem(STORAGE_KEY);
+          updateUI();
+        }
+      });
+      els.exportBtn.addEventListener('click', () => {
+        const state = loadState();
+        const payload = {
+          title: 'Hirafu Scavenger Hunt - Josh vs Bella',
+          savedAt: new Date().toISOString(),
+          tasks: TASKS,
+          winnersByTaskId: state,
+          scores: computeScores(state)
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'hirafu-scavenger-scorecard.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+      els.shareBtn.addEventListener('click', async () => {
+        const state = loadState();
+        const { j, b, ties, decided } = computeScores(state);
+        const lines = [];
+        lines.push('Hirafu Scavenger Hunt - Scorecard');
+        lines.push(`Score: Josh ${j} - Bella ${b}${ties ? ' (ties ' + ties + ')' : ''} - (${decided}/${TASKS.length} decided)`);
+        lines.push('');
+        TASKS.forEach(t => {
+          const w = state[t.id] || '-';
+          lines.push('#' + t.id + ' - ' + w + ' - ' + t.hint);
+        });
+        const text = lines.join('\n');
+        try {
+          await navigator.clipboard.writeText(text);
+          els.shareBtn.textContent = 'Copied!';
+          setTimeout(() => (els.shareBtn.textContent = 'Copy share text'), 900);
+        } catch {
+          window.prompt('Copy this:', text);
+        }
+      });
+    }
+    init();
+  </script>
 </body>
 </html>
